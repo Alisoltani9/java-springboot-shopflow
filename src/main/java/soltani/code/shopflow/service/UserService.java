@@ -36,18 +36,12 @@ public class UserService {
 
     public ResponseEntity<Map<String, String>> login(LoginRequest request) {
         Optional<User> selectedUser = userRepository.findByUsername(request.getUsername());
-        if (selectedUser.isEmpty())
+
+        // Same message for "unknown user" and "wrong password" so attackers can't find valid usernames
+        if (selectedUser.isEmpty()
+                || !passwordEncoder.matches(request.getPassword(), selectedUser.get().getPassword()))
         {
-            return ResponseEntity.status(401).body(Map.of("error", "the username doesn't exist"));
-
-        }
-        boolean matchedPassword = passwordEncoder.matches(request.getPassword(),
-                selectedUser.get().getPassword());
-
-        if (!matchedPassword)
-        {
-            return ResponseEntity.status(401).body(Map.of("error", "wrong password"));
-
+            return ResponseEntity.status(401).body(Map.of("error", "invalid username or password"));
         }
 
         String token = jwtUtil.generateToken(
@@ -60,7 +54,9 @@ public class UserService {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole());
+        // Never trust a role sent by the client: self-registered users are always USER.
+        // Admins are created by hand in the database.
+        user.setRole("USER");
         return userRepository.save(user);
     }
 }

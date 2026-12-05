@@ -120,15 +120,25 @@ The API will be available at `http://localhost:8080`.
 - Docker (for infrastructure)
 - Maven
 
-### 1. Start infrastructure
+### 1. Configure secrets
+
+Secrets are never stored in the repo. Copy the template and set your own values:
 
 ```bash
-docker-compose up postgres redis kafka elasticsearch
+cp .env.example .env
+# edit .env: set POSTGRES_PASSWORD and generate a key with: openssl rand -base64 48
 ```
 
-### 2. Run the application
+### 2. Start infrastructure
 
 ```bash
+docker compose up postgres redis
+```
+
+### 3. Run the application
+
+```bash
+set -a; source .env; set +a
 ./mvnw spring-boot:run
 ```
 
