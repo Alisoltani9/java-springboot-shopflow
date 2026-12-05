@@ -118,6 +118,9 @@ The easiest way to run the full stack with one command:
 git clone https://github.com/Alisoltani9/java-springboot-shopflow.git
 cd java-springboot-shopflow
 
+# Create your secrets file (see "Configure secrets" below)
+cp .env.example .env
+
 # Build the jar
 ./mvnw clean package -DskipTests
 
@@ -140,15 +143,25 @@ The API will be available at `http://localhost:8080`.
 - Docker (for infrastructure)
 - Maven
 
-### 1. Start infrastructure
+### 1. Configure secrets
+
+Secrets are never stored in the repo. Copy the template and set your own values:
+
+```bash
+cp .env.example .env
+# edit .env: set POSTGRES_PASSWORD and generate a key with: openssl rand -base64 48
+```
+
+### 2. Start infrastructure
 
 ```bash
 docker-compose up postgres redis kafka elasticsearch
 ```
 
-### 2. Run the application
+### 3. Run the application
 
 ```bash
+set -a; source .env; set +a
 ./mvnw spring-boot:run
 ```
 
